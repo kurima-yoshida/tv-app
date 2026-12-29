@@ -69,7 +69,6 @@ public class MainActivity extends AppCompatActivity {
                 if (response.isSuccessful() && response.body() != null) {
                     retryCount = 0;
                     channels = response.body();
-                    adapter.setChannels(channels);
                     loadBroadcastingPrograms();
                 } else {
                     onLoadFailed();
@@ -99,6 +98,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<List<Schedule>> call, @NonNull Response<List<Schedule>> response) {
                 Map<Long, String> programNames = new HashMap<>();
+                List<Channel> filteredChannels = new ArrayList<>();
                 if (response.isSuccessful() && response.body() != null) {
                     for (Schedule schedule : response.body()) {
                         if (schedule.getChannel() != null && schedule.getPrograms() != null && !schedule.getPrograms().isEmpty()) {
@@ -107,9 +107,17 @@ public class MainActivity extends AppCompatActivity {
                             if (name != null) {
                                 programNames.put(channelId, name);
                             }
+                            for (Channel ch : channels) {
+                                if (ch.getId() == channelId) {
+                                    filteredChannels.add(ch);
+                                    break;
+                                }
+                            }
                         }
                     }
                 }
+                channels = filteredChannels;
+                adapter.setChannels(channels);
                 adapter.setProgramNames(programNames);
                 showList();
                 if (!channels.isEmpty() && channelList.getLayoutManager() != null) {
@@ -124,6 +132,7 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(@NonNull Call<List<Schedule>> call, @NonNull Throwable t) {
+                adapter.setChannels(channels);
                 adapter.setProgramNames(new HashMap<>());
                 showList();
             }
