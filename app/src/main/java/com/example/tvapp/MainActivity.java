@@ -28,6 +28,7 @@ public class MainActivity extends AppCompatActivity {
     private Button retryButton;
     private ChannelAdapter adapter;
     private List<Channel> channels = new ArrayList<>();
+    private Map<Long, String> programNames = new HashMap<>();
     private int retryCount = 0;
 
     @Override
@@ -117,6 +118,7 @@ public class MainActivity extends AppCompatActivity {
                     }
                 }
                 channels = filteredChannels;
+                MainActivity.this.programNames = programNames;
                 adapter.setChannels(channels);
                 adapter.setProgramNames(programNames);
                 showList();
@@ -132,8 +134,9 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(@NonNull Call<List<Schedule>> call, @NonNull Throwable t) {
+                programNames = new HashMap<>();
                 adapter.setChannels(channels);
-                adapter.setProgramNames(new HashMap<>());
+                adapter.setProgramNames(programNames);
                 showList();
             }
         });
@@ -144,11 +147,19 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         long[] channelIds = new long[channels.size()];
+        String[] channelNames = new String[channels.size()];
+        String[] programNameArray = new String[channels.size()];
         for (int i = 0; i < channels.size(); i++) {
-            channelIds[i] = channels.get(i).getId();
+            Channel ch = channels.get(i);
+            channelIds[i] = ch.getId();
+            channelNames[i] = ch.getName();
+            String name = programNames.get(ch.getId());
+            programNameArray[i] = name != null ? name : "";
         }
         Intent intent = new Intent(this, PlayerActivity.class);
         intent.putExtra(PlayerActivity.EXTRA_CHANNEL_IDS, channelIds);
+        intent.putExtra(PlayerActivity.EXTRA_CHANNEL_NAMES, channelNames);
+        intent.putExtra(PlayerActivity.EXTRA_PROGRAM_NAMES, programNameArray);
         intent.putExtra(PlayerActivity.EXTRA_START_INDEX, position);
         startActivity(intent);
     }

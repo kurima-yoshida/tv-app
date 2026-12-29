@@ -21,6 +21,8 @@ import com.google.android.exoplayer2.upstream.DefaultHttpDataSource;
 public class PlayerActivity extends AppCompatActivity {
 
     public static final String EXTRA_CHANNEL_IDS = "channel_ids";
+    public static final String EXTRA_CHANNEL_NAMES = "channel_names";
+    public static final String EXTRA_PROGRAM_NAMES = "program_names";
     public static final String EXTRA_START_INDEX = "start_index";
 
     private PlayerView playerView;
@@ -28,8 +30,13 @@ public class PlayerActivity extends AppCompatActivity {
     private TextView errorText;
     private ExoPlayer player;
 
+    private static final int[] STREAM_MODES = {0, 1, 2};
+
     private long[] channelIds;
+    private String[] channelNames;
+    private String[] programNames;
     private int currentIndex;
+    private int currentModeIndex = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,6 +51,8 @@ public class PlayerActivity extends AppCompatActivity {
         playerView.setUseController(false);
 
         channelIds = getIntent().getLongArrayExtra(EXTRA_CHANNEL_IDS);
+        channelNames = getIntent().getStringArrayExtra(EXTRA_CHANNEL_NAMES);
+        programNames = getIntent().getStringArrayExtra(EXTRA_PROGRAM_NAMES);
         currentIndex = getIntent().getIntExtra(EXTRA_START_INDEX, 0);
 
         if (channelIds == null || channelIds.length == 0) {
@@ -54,6 +63,7 @@ public class PlayerActivity extends AppCompatActivity {
 
         initializePlayer();
         playCurrentChannel();
+        showChannelInfoToast();
     }
 
     private void initializePlayer() {
@@ -83,9 +93,14 @@ public class PlayerActivity extends AppCompatActivity {
 
             @Override
             public void onPlayerError(PlaybackException error) {
-                bufferingSpinner.setVisibility(View.GONE);
-                errorText.setVisibility(View.VISIBLE);
-                errorText.setText("再生エラー: " + error.getMessage());
+                if (currentModeIndex < STREAM_MODES.length - 1) {
+                    currentModeIndex++;
+                    playCurrentChannel();
+                } else {
+                    bufferingSpinner.setVisibility(View.GONE);
+                    errorText.setVisibility(View.VISIBLE);
+                    errorText.setText("再生エラー: " + error.getMessage());
+                }
             }
         });
 
@@ -98,8 +113,9 @@ public class PlayerActivity extends AppCompatActivity {
         }
 
         long channelId = channelIds[currentIndex];
+        int mode = STREAM_MODES[currentModeIndex];
         String baseUrl = getString(R.string.epgstation_base_url);
-        String streamUrl = baseUrl + "/api/streams/live/" + channelId + "/m2ts?mode=0";
+        String streamUrl = baseUrl + "/api/streams/live/" + channelId + "/m2ts?mode=" + mode;
 
         bufferingSpinner.setVisibility(View.VISIBLE);
         errorText.setVisibility(View.GONE);
@@ -115,7 +131,9 @@ public class PlayerActivity extends AppCompatActivity {
             return;
         }
         currentIndex = (currentIndex + 1) % channelIds.length;
+        currentModeIndex = 0;
         playCurrentChannel();
+        showChannelInfoToast();
     }
 
     private void previousChannel() {
@@ -123,7 +141,26 @@ public class PlayerActivity extends AppCompatActivity {
             return;
         }
         currentIndex = (currentIndex - 1 + channelIds.length) % channelIds.length;
+        currentModeIndex = 0;
         playCurrentChannel();
+        showChannelInfoToast();
+    }
+
+    private void showChannelInfoToast() {
+        if (channelNames == null || currentIndex < 0 || currentIndex >= channelNames.length) {
+            return;
+        }
+        String channelName = channelNames[currentIndex];
+        String programName = (programNames != null && currentIndex < programNames.length)
+                ? programNames[currentIndex]
+                : "";
+        String message;
+        if (programName != null && !programName.isEmpty()) {
+            message = channelName + "\n" + programName;
+        } else {
+            message = channelName;
+        }
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
     }
 
     @Override
