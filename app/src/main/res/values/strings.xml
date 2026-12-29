@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">tv-app</string>
+    <string name="epgstation_base_url">http://192.168.10.120:8888</string>
+    <string name="loading">読み込み中…</string>
+    <string name="error_loading">チャンネル情報の取得に失敗しました</string>
+    <string name="retry">再試行</string>
+    <string name="no_channels">チャンネルがありません</string>
+    <string name="now_broadcasting">放送中</string>
+</resources>

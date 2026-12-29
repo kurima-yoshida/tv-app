@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="selected_background">#FF3366CC</color>
+    <color name="default_background">#FF1A1A1A</color>
+    <color name="channel_type_gr">#FF4CAF50</color>
+    <color name="channel_type_bs">#FF2196F3</color>
+    <color name="channel_type_cs">#FFFF9800</color>
+    <color name="channel_type_other">#FF9E9E9E</color>
+</resources>
