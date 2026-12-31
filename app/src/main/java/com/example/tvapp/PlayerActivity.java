@@ -168,21 +168,11 @@ public class PlayerActivity extends AppCompatActivity {
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
             int keyCode = event.getKeyCode();
 
-            boolean metaPressed = event.isMetaPressed();
-
             switch (keyCode) {
-                case KeyEvent.KEYCODE_ESCAPE:
-                case KeyEvent.KEYCODE_HOME:
-                case KeyEvent.KEYCODE_APP_SWITCH:
+                case KeyEvent.KEYCODE_MENU:
+                case KeyEvent.KEYCODE_DEL:
                     finish();
                     return true;
-                case KeyEvent.KEYCODE_ENTER:
-                case KeyEvent.KEYCODE_NUMPAD_ENTER:
-                    if (metaPressed) {
-                        finish();
-                        return true;
-                    }
-                    break;
                 case KeyEvent.KEYCODE_DPAD_RIGHT:
                 case KeyEvent.KEYCODE_DPAD_DOWN:
                     nextChannel();
